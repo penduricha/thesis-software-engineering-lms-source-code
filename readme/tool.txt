@@ -1,3 +1,0 @@
-Công cụ lập trình: IntelliJ, Vs code, Web Storm
-Quản lí csdl: DataGrip
-Test API: Postman

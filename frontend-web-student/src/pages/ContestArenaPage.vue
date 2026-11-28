@@ -42,17 +42,61 @@ let tickInterval = null;
 let autoSaveTimer = null;
 let suppressDraftWatch = false;
 
+function normalizeIcpcOutput(raw) {
+  if (!raw) return '';
+  const lines = raw.replace(/\r\n/g, '\n').replace(/\r/g, '\n').split('\n').map((l) => l.replace(/\s+$/, ''));
+  while (lines.length > 0 && lines[lines.length - 1] === '') {
+    lines.pop();
+  }
+  return lines.join('\n');
+}
+
+const matchedSampleForCustomStdin = computed(() => {
+  const samples = activeProblem.value?.sampleTestCases || [];
+  const normIn = normalizeIcpcOutput(customStdin.value);
+  for (let i = 0; i < samples.length; i++) {
+    if (normalizeIcpcOutput(samples[i].stdinData) === normIn) {
+      return { index: i + 1, sample: samples[i] };
+    }
+  }
+  return null;
+});
+
+const customRunDisplayStatus = computed(() => {
+  if (!customRunResult.value) return null;
+  const v = customRunResult.value.verdict;
+  if (v !== 'AC' && v !== 'OK') {
+    return { label: v, badgeClass: `verdict-${v}`, expectedSample: null };
+  }
+  const matched = matchedSampleForCustomStdin.value;
+  if (matched) {
+    const ok = normalizeIcpcOutput(customRunResult.value.stdout) === normalizeIcpcOutput(matched.sample.expectedOutput);
+    return ok
+      ? { label: `✓ Khớp Mẫu #${matched.index}`, badgeClass: 'verdict-AC', expectedSample: matched.sample.expectedOutput }
+      : { label: `✗ Lệch Mẫu #${matched.index}`, badgeClass: 'verdict-WA', expectedSample: matched.sample.expectedOutput };
+  }
+  return { label: '✓ Chạy xong (Exit 0)', badgeClass: 'badge-ENDED', expectedSample: null };
+});
+
 const solvedCount = computed(() =>
   (contestDetail.value?.problems || []).filter((p) => p.solvedByMe).length
 );
 
+const isOpenPractice = computed(() =>
+  contestDetail.value?.contest?.contestType === 'PRACTICE' && remainingSec.value > 172800
+);
+
 const timerClass = computed(() => {
+  if (isOpenPractice.value) return 'timer-badge';
   if (remainingSec.value <= 300) return 'timer-badge timer-critical';
   if (remainingSec.value <= 900) return 'timer-badge timer-warning';
   return 'timer-badge';
 });
 
 const formattedCountdown = computed(() => {
+  if (isOpenPractice.value) {
+    return 'Luyện tập mở';
+  }
   const s = Math.max(0, remainingSec.value);
   const h = Math.floor(s / 3600);
   const m = Math.floor((s % 3600) / 60);
@@ -69,7 +113,7 @@ async function initializeArena() {
       api.get(`/contests/${contestId.value}/submissions`)
     ]);
     contestDetail.value = detailRes.data;
-    remainingSec.value = detailRes.data.contest.remainingSeconds || 0;
+    remainingSec.value = detailRes.data.remainingSeconds ?? 0;
 
     if (!detailRes.data.contest.joined && detailRes.data.contest.passwordProtected) {
       toast.info('Vui lòng nhập mật khẩu phòng thi để bắt đầu.');
@@ -230,6 +274,7 @@ async function submitOfficialSolution() {
       api.get(`/contests/${contestId.value}/submissions`)
     ]);
     contestDetail.value = detailRes.data;
+    remainingSec.value = detailRes.data.remainingSeconds ?? remainingSec.value;
     contestSubmissions.value = subsRes.data;
   } catch (err) {
     toast.error(extractErrorMessage(err));
@@ -463,8 +508,8 @@ onBeforeUnmount(() => {
             </button>
             <button class="console-tab" :class="{ active: activeConsoleTab === 'run' }" @click="activeConsoleTab = 'run'">
               Kết quả Chạy thử
-              <span v-if="customRunResult" class="badge" :class="`verdict-${customRunResult.verdict === 'OK' ? 'AC' : customRunResult.verdict}`" style="margin-left: 4px;">
-                {{ customRunResult.verdict }}
+              <span v-if="customRunDisplayStatus" class="badge" :class="customRunDisplayStatus.badgeClass" style="margin-left: 4px;">
+                {{ customRunDisplayStatus.label }}
               </span>
             </button>
             <button class="console-tab" :class="{ active: activeConsoleTab === 'verdict' }" @click="activeConsoleTab = 'verdict'">
@@ -513,8 +558,8 @@ onBeforeUnmount(() => {
             </div>
             <div v-else>
               <div style="display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.55rem;">
-                <span class="badge" :class="`verdict-${customRunResult.verdict === 'OK' ? 'AC' : customRunResult.verdict}`">
-                  {{ customRunResult.verdict }}
+                <span v-if="customRunDisplayStatus" class="badge" :class="customRunDisplayStatus.badgeClass">
+                  {{ customRunDisplayStatus.label }}
                 </span>
                 <span style="font-size: 0.82rem; color: var(--text-muted);">
                   Thời gian thực thi: <strong>{{ customRunResult.executionTimeMs }} ms</strong>
@@ -525,8 +570,16 @@ onBeforeUnmount(() => {
                 <div class="sample-box">{{ customRunResult.compileMessage }}</div>
               </div>
               <div v-else>
-                <div style="font-size: 0.8rem; font-weight: 700;">Kết quả thực tế trên stdout:</div>
-                <div class="sample-box">{{ customRunResult.stdout || '(Chương trình không in ra dữ liệu nào trên stdout)' }}</div>
+                <div :style="customRunDisplayStatus?.expectedSample ? 'display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0.7rem;' : ''">
+                  <div>
+                    <div style="font-size: 0.8rem; font-weight: 700;">Kết quả thực tế trên stdout:</div>
+                    <div class="sample-box">{{ customRunResult.stdout || '(Chương trình không in ra dữ liệu nào trên stdout)' }}</div>
+                  </div>
+                  <div v-if="customRunDisplayStatus?.expectedSample">
+                    <div style="font-size: 0.8rem; font-weight: 700; color: var(--text-muted);">Sample Output mong đợi:</div>
+                    <div class="sample-box">{{ customRunDisplayStatus.expectedSample }}</div>
+                  </div>
+                </div>
                 <template v-if="customRunResult.stderr">
                   <div style="font-size: 0.8rem; font-weight: 700; color: var(--warning);">Luồng lỗi chuẩn (stderr):</div>
                   <div class="sample-box">{{ customRunResult.stderr }}</div>

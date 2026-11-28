@@ -2,15 +2,12 @@ package com.example.backend_service.controllers;
 
 
 import com.example.backend_service.models.CodeStorageSave;
-import com.example.backend_service.models.Student;
-import com.example.backend_service.repositories.StudentRepository;
 import com.example.backend_service.services.CodeStorageSaveService;
 import com.example.backend_service.services.StudentService;
 import org.springframework.beans.factory.annotation.Autowired;
 
 
 import org.springframework.http.ResponseEntity;
-import org.springframework.orm.jpa.JpaSystemException;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.client.HttpClientErrorException;
 
@@ -23,8 +20,6 @@ import java.util.*;
 public class StudentController {
     private final StudentService studentService;
 
-//    private final StudentRepository studentRepository;
-
     private final CodeStorageSaveService codeStorageSaveService;
 
     @Autowired
@@ -33,17 +28,14 @@ public class StudentController {
         this.codeStorageSaveService = codeStorageSaveService;
     }
 
-    @GetMapping("/student/studentID_password/{studentID}")
-    public ResponseEntity<Map<String, Object>> findStudentByStudentId(@PathVariable String studentID)
-            throws HttpClientErrorException{
-        Map<String, Object> studentMap = new HashMap<>();
-        Student student = studentService.findStudentByStudentId(studentID);
-        if (student != null) {
-            studentMap.put("studentID",student.getStudentID());
-            studentMap.put("password",student.getPassword());
-        }
-        return ResponseEntity.ok(studentMap);
-    }
+    /*
+     * Da bo cac endpoint tra password hash ra cho client:
+     *   GET /student/studentID_password/{studentID}
+     *   GET /student/getPassword_By_StudentID/{studentID}
+     *   PATCH /student/updatePasswordStudent/{studentID}/{newPassword}
+     * Doi mat khau duoc xu ly boi AuthController:
+     *   POST /api/auth/student/login, POST /api/auth/student/change-password
+     */
 
     @GetMapping("/student/studentID_name/{studentID}")
     public ResponseEntity<Map<String, Object>> findStudentID_Name_ByStudentId(@PathVariable String studentID)
@@ -56,21 +48,6 @@ public class StudentController {
             studentNameMap.put("firstName",student.getFirstName());
         }
         return ResponseEntity.ok(studentNameMap);
-    }
-
-    @GetMapping("/student/getPassword_By_StudentID/{studentID}")
-    public ResponseEntity<String> updatePasswordStudent(@PathVariable String studentID)
-            throws HttpClientErrorException {
-        Student student = studentService.findStudentByStudentId(studentID);
-        return ResponseEntity.ok(student.getPassword());
-    }
-
-    @PatchMapping("/student/updatePasswordStudent/{studentID}/{newPassword}")
-    public ResponseEntity<String>
-    updatePasswordStudent(@PathVariable String studentID, @PathVariable String newPassword)
-            throws HttpClientErrorException {
-        Student updatedStudent = studentService.updatePasswordStudent(studentID, newPassword);
-        return ResponseEntity.ok(updatedStudent.getPassword());
     }
 
     @GetMapping("/student/get_course_id_by_student_id/{studentID}")
@@ -86,7 +63,6 @@ public class StudentController {
         return ResponseEntity.ok(studentService.accessToExam_By_StudentID_ExamID(studentID, examID));
     }
 
-    //22662361 23
     @DeleteMapping("/student/student_access_exam_delete/{studentID}/{examID}")
     public ResponseEntity<String>
     deleteAccessToExam_By_StudentID_ExamID
@@ -94,12 +70,9 @@ public class StudentController {
         return ResponseEntity.ok(studentService.deleteAccessToExam_By_StudentID(studentID, examID));
     }
 
-    //find student access exam, use examID = 23
     @GetMapping("/student/find_student_access_exam/{examID}")
     public ResponseEntity<Boolean>
         findStudent_Access_Exam_By_ExamID(@PathVariable Long examID) throws HttpClientErrorException{
-        //System.out.println(studentService.findStudent_Access_Exam_By_ExamID(examID));
-        //map tra new HashMap
         Boolean studentAccessExam =
                 !Objects.equals(studentService.findStudent_Access_Exam_By_ExamID(examID), new HashMap<>());
         return ResponseEntity.ok(studentAccessExam);

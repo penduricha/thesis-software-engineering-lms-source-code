@@ -26,27 +26,14 @@ public class LecturerController {
         this.executeJavaService = executeJavaService;
     }
 
-//    public ResponseEntity<Lecture> findLectureByLectureID(@PathVariable String lectureID) throws HttpClientErrorException {
-//        Lecture lecture = lectureService.findLectureByLectureID(lectureID);
-//        System.out.println(lecture);
-//        if(lecture != null)
-//            return ResponseEntity.ok(lectureService.findLectureByLectureID(lectureID));
-//        else
-//            return ResponseEntity.notFound().build();
-//    }
-    @GetMapping("/lecturer/lecturerID_password/{lecturerID}")
-    public ResponseEntity<Map<String, Object>> findLectureByLecturerID(@PathVariable String lecturerID) throws HttpClientErrorException {
-        Map<String, Object> lectureMap = new HashMap<>();
-        if(lecturerID.charAt(0) == '0'){
-            String lectureIDFind = lecturerID.substring(1);
-            Lecturer lecture = lecturerService.findLecturerByLecturerID(lectureIDFind);
-            if (lecture != null) {
-                lectureMap.put("lecturerID", lecture.getLecturerID());
-                lectureMap.put("password", lecture.getPassword());
-            }
-        }
-        return ResponseEntity.ok(lectureMap);
-    }
+    /*
+     * Da bo cac endpoint tra password hash ra cho client:
+     *   GET /lecturer/lecturerID_password/{lecturerID}
+     *   GET /lecturer/getPassword_By_LecturerID/{lecturerID}
+     *   PATCH /lecturer/updatePasswordLecturer/{lecturerID}/{newPassword}
+     * Dang nhap va doi mat khau duoc xu ly boi AuthController:
+     *   POST /api/auth/lecturer/login, POST /api/auth/lecturer/change-password
+     */
 
     @GetMapping("/lecturer/lecturerID_name/{lecturerID}")
     public ResponseEntity<Map<String, Object>> findLectureID_Name_ByLectureID(@PathVariable String lecturerID) throws HttpClientErrorException{
@@ -68,26 +55,6 @@ public class LecturerController {
         return ResponseEntity.ok(lecturerService.findDetailInformation_By_LecturerID(covertLectureID(lecturerID)));
     }
 
-    @GetMapping("/lecturer/getPassword_By_LecturerID/{lecturerID}")
-    public ResponseEntity<String> getLecturePassword(@PathVariable String lecturerID) throws HttpClientErrorException {
-        if(lecturerID.charAt(0) == '0'){
-            String lecturerIDFind = lecturerID.substring(1);
-            Lecturer lecture = lecturerService.findLecturerByLecturerID(lecturerIDFind);
-            return ResponseEntity.ok(lecture.getPassword());
-        }
-        return ResponseEntity.notFound().build();
-    }
-
-    @PatchMapping("/lecturer/updatePasswordLecturer/{lecturerID}/{newPassword}")
-    public ResponseEntity<String> updatePasswordLecturer(@PathVariable String lecturerID, @PathVariable String newPassword) throws HttpClientErrorException {
-        if(lecturerID.charAt(0) == '0'){
-            String lectureIDFind = lecturerID.substring(1);
-            Lecturer updatedLecture = lecturerService.updatePasswordLecturer(lectureIDFind, newPassword);
-            return ResponseEntity.ok(updatedLecture.getPassword());
-        }
-        return ResponseEntity.notFound().build();
-    }
-
     public String covertLectureID(String lecturerID) {
         return LecturerIDFunc.covertLectureID(lecturerID);
     }
@@ -97,14 +64,6 @@ public class LecturerController {
         return ResponseEntity.ok(lecturerService.findLecturerInformation_By_LecturerID(covertLectureID(lecturerID)));
     }
 
-//    public ResponseEntity<>
-
-
-//    @GetMapping("/lecture/updatePasswordLecture/{lectureID}/{newPassword}")
-//    public ResponseEntity<String> updatePasswordStudent(@PathVariable String lectureID, @PathVariable String newPassword) throws HttpClientErrorException {
-//        Lecture updatedLecture = lectureService.updatePasswordLecture(lectureID, newPassword);
-//        return ResponseEntity.ok(updatedLecture.getPassword());
-//    }
     @PostMapping("/lecturer/compiler_main_code_in_create_update_question")
     public ResponseEntity<Boolean> post_TestCompiler_MainCode_By_LectureID(@RequestBody Map<String, Object> mapCodeMainLecture) {
         return ResponseEntity.ok(executeJavaService.testCompiler_MainCode_By_LecturerID(mapCodeMainLecture));

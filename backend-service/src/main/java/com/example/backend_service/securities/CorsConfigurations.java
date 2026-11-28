@@ -16,18 +16,14 @@ public class CorsConfigurations implements WebMvcConfigurer {
                         "http://localhost:5174",
                         "http://localhost:3000",  // ReactJS
                         "http://localhost:8081",
-                        // React Native may minh
-                        // dùng http://localhost:8082
                         "http://localhost:4200",  // Angular
-                        "http://localhost:3001" ,//Next.js
-                        "http://127.0.0.1:5173/",//
-                        "http://127.0.0.1:5174/",
+                        "http://localhost:3001", //Next.js
+                        "http://127.0.0.1:5173", // bo slash cuoi: origin co slash cuoi se khong bao gio khop
+                        "http://127.0.0.1:5174",
                         //lecturer
-                        "https://thesis-software-engineering-lms-source-code-14o8.vercel.app/",
+                        "https://thesis-software-engineering-lms-source-code-14o8.vercel.app",
                         //student
-                        "https://thesis-software-engineering-lms-source-code-cj12.vercel.app/"
-
-
+                        "https://thesis-software-engineering-lms-source-code-cj12.vercel.app"
                 )
                 .allowedMethods("GET", "POST", "PUT", "DELETE","PATCH","OPTIONS")
                 .allowedHeaders("*")

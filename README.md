@@ -53,7 +53,36 @@ thesis-software-engineering-lms-source-code/
 
 ---
 
-## 3. Hướng Dẫn Khởi Chạy Hệ Thống
+## 3. Triển Khai Nhanh Bằng Docker Compose Trên Linux / Ubuntu 26.04 LTS (Khuyến nghị)
+
+Hệ thống được đóng gói sẵn thành **3 cụm dịch vụ (4 containers)** trong `docker-compose.yml` và điều khiển thông qua script `build-containers.sh`:
+
+| Cụm dịch vụ | Container | Image / Nền tảng | Cổng mặc định | Vai trò |
+|---|---|---|---|---|
+| **1. Database** | `icpc-mariadb` | `mariadb:11.4` | `3306` | Lưu trữ CSDL `utf8mb4`, tự động chạy `01_schema.sql` & `02_seed_data.sql` |
+| **2. Spring + Judge** | `icpc-backend` | `eclipse-temurin:21-jre-noble` + `gcc`/`g++` | `8080` | REST API + Máy chấm C11/C++17 chạy user `ojrunner` trên RAM `tmpfs` (`exec`) |
+| **3A. Web Giảng viên** | `icpc-web-lecturer` | `nginx:1.27-alpine` (build từ `node:22-alpine`) | `5173` | SPA Cổng Giảng Viên + Reverse Proxy `/api/*` sang `backend:8080` |
+| **3B. Web Sinh viên** | `icpc-web-student` | `nginx:1.27-alpine` (build từ `node:22-alpine`) | `5174` | SPA Cổng Thi Sinh Viên + Reverse Proxy `/api/*` sang `backend:8080` |
+
+### Các lệnh vận hành trên Ubuntu 26.04 LTS
+```bash
+chmod +x build-containers.sh
+
+./build-containers.sh up        # Build image và khởi chạy cả 4 container (MariaDB + Spring + 2 Vue)
+./build-containers.sh ps        # Xem trạng thái & healthcheck của các container
+./build-containers.sh logs      # Xem log trực tiếp của Spring Boot (hoặc: ./build-containers.sh logs all)
+./build-containers.sh down      # Dừng toàn bộ container, giữ nguyên dữ liệu MariaDB
+./build-containers.sh clean     # Dừng và xóa sạch cả dữ liệu volume DB + ảnh build cục bộ
+```
+
+Sau khi `./build-containers.sh up` báo hoàn tất:
+- **Cổng Giảng Viên**: `http://localhost:5173`
+- **Cổng Sinh Viên**: `http://localhost:5174`
+- **Spring Boot Health**: `http://localhost:8080/api/v1/health`
+
+---
+
+## 4. Hướng Dẫn Chạy Thủ Công Trên Máy Cục Bộ (Không dùng Docker)
 
 ### Yêu cầu môi trường
 - **JDK 21+** và **Maven 3.9+** (hoặc dùng `./mvnw`)
@@ -91,12 +120,13 @@ npm run dev
 
 ---
 
-## 4. Tài Khoản Mẫu (Mật khẩu mặc định được băm `BCrypt`)
+## 5. Tài Khoản Mẫu (Mật khẩu mặc định được băm `BCrypt`)
 
 | Vai trò | Mã đăng nhập | Mật khẩu | Ghi chú |
 |---|---|---|---|
-| **Giảng viên** | `GV1120009` | `123456` | Phụ trách các lớp Nhập Môn Lập Trình & Kỹ Thuật Lập Trình |
-| **Giảng viên** | `GV1120015` | `123456` | Phụ trách các lớp Toán Rời Rạc & CTDL-GT |
-| **Sinh viên** | `22662381` | `123456` | Sinh viên lớp `DHKTPM20A` (NMLT & KTLT) |
-| **Sinh viên** | `23652091` | `123456` | Sinh viên lớp `DHHTTT20A` (Toán Rời Rạc & CTDL-GT) |
-| **Mật khẩu phòng thi mẫu** | — | `ICPC2026` | Áp dụng cho Contest Kiểm Tra Thực Hành NMLT |
+| **Giảng viên** | `GV1120009` | `123456` | Phụ trách lớp Nhập Môn Lập Trình (`IT101-K20A`) & CTDL-GT (`IT202-K20A`) |
+| **Giảng viên** | `GV1120013` | `123456` | Phụ trách lớp Toán Rời Rạc & Lý Thuyết Đồ Thị (`IT201-K20A`) |
+| **Giảng viên** | `GV1120050` | `123456` | Phụ trách lớp Kỹ Thuật Lập Trình C/C++ (`IT102-K20B`) |
+| **Sinh viên** | `22662381` | `123456` | Sinh viên lớp `DHKTPM20A` (Nhập Môn Lập Trình) |
+| **Sinh viên** | `23652091` | `123456` | Sinh viên lớp `DHKTPM20ATT` (Cấu Trúc Dữ Liệu & Giải Thuật) |
+| **Mật khẩu phòng thi mẫu** | — | `ICPC2026` | Áp dụng cho Contest #2 (ICPC Contest Giữa Kỳ CTDL-GT) |

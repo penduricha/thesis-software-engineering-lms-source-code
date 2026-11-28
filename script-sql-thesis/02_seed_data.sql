@@ -182,19 +182,19 @@ INSERT INTO contests (
     access_password_hash, penalty_minutes, allow_c, allow_cpp, created_by
 ) VALUES
 (1, 1, 'Luyện Tập Tuần 1 - Nhập Môn Lập Trình C/C++ (ICPC Warmup)', 'PRACTICE',
- '2026-01-01 00:00:00', '2027-12-31 23:59:59', 120,
+ '2025-01-01 00:00:00', '2030-12-31 23:59:59', 120,
  NULL, 20, TRUE, TRUE, 'GV1120009'),
 
 (2, 4, 'ICPC Contest Giữa Kỳ - Cấu Trúc Dữ Liệu & Giải Thuật', 'MIDTERM',
- '2026-01-01 00:00:00', '2027-12-31 23:59:59', 180,
+ '2025-01-01 00:00:00', '2030-12-31 23:59:59', 180,
  '$2a$10$31/65.1eg939BLzfziDDdessvkAzhXnOhiFXCj/tfyJ2cBEHHMvOe', 20, TRUE, TRUE, 'GV1120009'),
 
 (3, 2, 'Thực Hành Kỹ Thuật Lập Trình - Mảng 2 Chiều & Quay Lui', 'CONTEST',
- '2026-01-01 00:00:00', '2027-12-31 23:59:59', 90,
+ '2025-01-01 00:00:00', '2030-12-31 23:59:59', 90,
  NULL, 20, TRUE, TRUE, 'GV1120050'),
 
 (4, 3, 'Olympic Toán Rời Rạc & Lý Thuyết Đồ Thị', 'CONTEST',
- '2026-01-01 00:00:00', '2027-12-31 23:59:59', 120,
+ '2025-01-01 00:00:00', '2030-12-31 23:59:59', 120,
  NULL, 20, TRUE, TRUE, 'GV1120013');
 
 -- 8. Gán bài toán A, B, C, D vào các Contest
@@ -212,8 +212,8 @@ INSERT INTO contest_problems (contest_id, problem_id, problem_label, order_index
 
 -- 9. Dữ liệu tham gia & bài nộp mẫu trên Contest 1 để minh họa Bảng xếp hạng ICPC
 INSERT INTO contest_participants (contest_id, student_id, joined_at) VALUES
-(1, '22662381', '2026-11-28 08:00:00'),
-(1, '23636361', '2026-11-28 08:00:00');
+(1, '22662381', DATE_SUB(NOW(), INTERVAL 30 MINUTE)),
+(1, '23636361', DATE_SUB(NOW(), INTERVAL 30 MINUTE));
 
 INSERT INTO submissions (
     submission_id, contest_id, problem_id, student_id, language, source_code,
@@ -221,16 +221,16 @@ INSERT INTO submissions (
 ) VALUES
 (1, 1, 1, '22662381', 'CPP',
  '#include <bits/stdc++.h>\nusing namespace std;\nbool isPrime(int n){ if(n<2) return false; for(int i=2;i*i<=n;i++) if(n%i==0) return false; return true; }\nint sumDig(int n){ int s=0; while(n){ s+=n%10; n/=10; } return s; }\nint main(){ int L,R,c=0; cin>>L>>R; for(int x=L;x<=R;x++) if(isPrime(x)&&isPrime(sumDig(x))) c++; cout<<c<<"\\n"; }',
- 'AC', 4, 4, 18, 3420, NULL, '2026-11-28 08:12:00'),
+ 'AC', 4, 4, 18, 3420, NULL, DATE_SUB(NOW(), INTERVAL 18 MINUTE)),
 
 (2, 1, 2, '22662381', 'CPP',
  '#include <bits/stdc++.h>\nusing namespace std;\nint main(){ int n; cin>>n; int s=0; for(int i=0;i<n;i++){ int x; cin>>x; s += (x%2==0 ? x : -x); } cout<<s<<"\\n"; }',
- 'WA', 2, 3, 15, 3400, NULL, '2026-11-28 08:20:00'),
+ 'WA', 2, 3, 15, 3400, NULL, DATE_SUB(NOW(), INTERVAL 10 MINUTE)),
 
 (3, 1, 2, '22662381', 'CPP',
  '#include <bits/stdc++.h>\nusing namespace std;\nint main(){ int n; cin>>n; long long s=0; for(int i=0;i<n;i++){ long long x; cin>>x; s += (x%2==0 ? x : -x); } cout<<s<<"\\n"; }',
- 'AC', 3, 3, 22, 3450, NULL, '2026-11-28 08:25:00'),
+ 'AC', 3, 3, 22, 3450, NULL, DATE_SUB(NOW(), INTERVAL 5 MINUTE)),
 
 (4, 1, 1, '23636361', 'C',
  '#include <stdio.h>\nint isPrime(int n){ if(n<2) return 0; for(int i=2;i*i<=n;i++) if(n%i==0) return 0; return 1; }\nint sumDig(int n){ int s=0; while(n){ s+=n%10; n/=10; } return s; }\nint main(void){ int L,R,c=0; scanf("%d %d",&L,&R); for(int x=L;x<=R;x++) if(isPrime(x)&&isPrime(sumDig(x))) c++; printf("%d\\n",c); return 0; }',
- 'AC', 4, 4, 9, 1820, NULL, '2026-11-28 08:19:00');
+ 'AC', 4, 4, 9, 1820, NULL, DATE_SUB(NOW(), INTERVAL 11 MINUTE));

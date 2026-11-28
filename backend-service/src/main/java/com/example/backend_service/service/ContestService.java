@@ -274,6 +274,9 @@ public class ContestService {
     }
 
     public static long computeRemainingSeconds(Contest contest, ContestParticipant participant, LocalDateTime now) {
+        if (contest.getContestType() == ContestType.PRACTICE) {
+            return Math.max(0L, Duration.between(now, contest.getEndTime()).getSeconds());
+        }
         LocalDateTime personalDeadline = participant.getJoinedAt().plusMinutes(contest.getDurationMinutes());
         LocalDateTime effectiveEnd = personalDeadline.isBefore(contest.getEndTime())
                 ? personalDeadline

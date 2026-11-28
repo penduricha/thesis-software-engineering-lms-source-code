@@ -7,7 +7,6 @@ import com.example.backend_service.debugs.ExecuteJavaCoreByStudentID;
 import com.example.backend_service.models.Lecturer;
 import com.example.backend_service.repositories.LecturerRepository;
 import com.example.backend_service.services.i_service.I_ExecuteJavaService;
-import org.apache.groovy.util.JavaShellCompilationException;
 import org.springframework.stereotype.Service;
 
 import java.util.Map;
@@ -22,10 +21,9 @@ public class ExecuteJavaService implements I_ExecuteJavaService {
     }
 
     @Override
-    public String getJavaOutput_By_StudentID(String code, String studentID, Long examID, Long questionJavaCoreExamID)
-        throws JavaShellCompilationException {
-        ExecuteJavaCoreByStudentID
-                executeJavaCoreByStudentID = new ExecuteJavaCoreByStudentID(studentID, examID, questionJavaCoreExamID);
+    public String getJavaOutput_By_StudentID(String code, String studentID, Long examID, Long questionJavaCoreExamID) {
+        ExecuteJavaCoreByStudentID executeJavaCoreByStudentID =
+                new ExecuteJavaCoreByStudentID(studentID, examID, questionJavaCoreExamID);
         return executeJavaCoreByStudentID.executeJava(code);
     }
 
@@ -38,9 +36,9 @@ public class ExecuteJavaService implements I_ExecuteJavaService {
         String lecturerID = (String) mapCodeMainLecturer.get("lecturerID");
         String code = (String) mapCodeMainLecturer.get("code");
         Lecturer lecturerFound = lecturerRepository.findLecturerByLecturerID(covertLectureID(lecturerID));
-        if(lecturerFound != null) {
-            CompileJavaCodeByLectureID compileJavaCodeByLectureID = new
-                    CompileJavaCodeByLectureID(covertLectureID(lecturerID));
+        if (lecturerFound != null) {
+            CompileJavaCodeByLectureID compileJavaCodeByLectureID =
+                    new CompileJavaCodeByLectureID(covertLectureID(lecturerID));
             return compileJavaCodeByLectureID.compileJavaCodeByLectureID(code);
         }
         return false;

@@ -51,7 +51,8 @@ USER 10001:10001
 
 EXPOSE 8080
 
-ENV JAVA_OPTS="-XX:+UseContainerSupport -XX:MaxRAMPercentage=75.0 -Djava.io.tmpdir=/var/oj-sandbox -Dfile.encoding=UTF-8"
+ENV SERVER_PORT=8080 \
+    JAVA_OPTS="-XX:+UseContainerSupport -XX:MaxRAMPercentage=75.0 -Djava.io.tmpdir=/var/oj-sandbox -Dfile.encoding=UTF-8"
 
 HEALTHCHECK --interval=10s --timeout=5s --start-period=35s --retries=6 \
     CMD curl -fsS http://127.0.0.1:8080/api/v1/health || exit 1

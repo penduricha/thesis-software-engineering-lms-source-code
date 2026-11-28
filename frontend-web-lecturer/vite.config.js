@@ -11,11 +11,11 @@ export default defineConfig({
   },
   server: {
     host: '0.0.0.0',
-    port: 5173,
+    port: 15173,
     allowedHosts: true,
     proxy: {
       '/api': {
-        target: process.env.VITE_BACKEND_PROXY || 'http://localhost:8080',
+        target: process.env.VITE_BACKEND_PROXY || 'http://localhost:18080',
         changeOrigin: true
       }
     }

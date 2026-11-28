@@ -19,7 +19,7 @@ services:
       MARIADB_PASSWORD: ${MARIADB_PASSWORD:-oj_secret_2026}
       MARIADB_ROOT_PASSWORD: ${MARIADB_ROOT_PASSWORD:-oj_root_secret_2026}
     ports:
-      - "${DB_PORT:-3306}:3306"
+      - "${DB_PORT:-13306}:3306"
     volumes:
       - mariadb_data:/var/lib/mysql
     healthcheck:
@@ -69,7 +69,7 @@ services:
     tmpfs:
       - /var/oj-sandbox:rw,exec,nosuid,nodev,uid=10001,gid=10001,mode=0700,size=512m
     ports:
-      - "${BACKEND_PORT:-8080}:8080"
+      - "${BACKEND_PORT:-18080}:8080"
     networks:
       - icpc-oj-net
 
@@ -87,7 +87,7 @@ services:
       backend:
         condition: service_healthy
     ports:
-      - "${LECTURER_PORT:-5173}:80"
+      - "${LECTURER_PORT:-15173}:80"
     networks:
       - icpc-oj-net
 
@@ -105,7 +105,7 @@ services:
       backend:
         condition: service_healthy
     ports:
-      - "${STUDENT_PORT:-5174}:80"
+      - "${STUDENT_PORT:-15174}:80"
     networks:
       - icpc-oj-net
 

@@ -97,7 +97,29 @@ ensure_env_file() {
   if [[ ! -f "$ENV_FILE" ]]; then
     if [[ -f "$ENV_EXAMPLE" ]]; then
       cp "$ENV_EXAMPLE" "$ENV_FILE"
-      info "Đã tự động khởi tạo tệp cấu hình '.env' từ '.env.example'."
+      info "Đã tự động khởi tạo tệp cấu hình '.env' từ '.env.example' (Cổng mặc định: 13306, 18080, 15173, 15174)."
+    fi
+  else
+    # Tự động chuyển đổi nếu tệp .env cũ đang giữ các cổng dễ xung đột (3306, 8080, 5173, 5174)
+    local migrated=0
+    if grep -qE '^DB_PORT=3306$' "$ENV_FILE"; then
+      sed -i 's/^DB_PORT=3306$/DB_PORT=13306/' "$ENV_FILE"
+      migrated=1
+    fi
+    if grep -qE '^BACKEND_PORT=8080$' "$ENV_FILE"; then
+      sed -i 's/^BACKEND_PORT=8080$/BACKEND_PORT=18080/' "$ENV_FILE"
+      migrated=1
+    fi
+    if grep -qE '^LECTURER_PORT=5173$' "$ENV_FILE"; then
+      sed -i 's/^LECTURER_PORT=5173$/LECTURER_PORT=15173/' "$ENV_FILE"
+      migrated=1
+    fi
+    if grep -qE '^STUDENT_PORT=5174$' "$ENV_FILE"; then
+      sed -i 's/^STUDENT_PORT=5174$/STUDENT_PORT=15174/' "$ENV_FILE"
+      migrated=1
+    fi
+    if [[ "$migrated" -eq 1 ]]; then
+      warn "Đã tự động cập nhật '.env' sang dải cổng mới (13306, 18080, 15173, 15174) để tránh đụng độ cổng 3306/8080/5173."
     fi
   fi
 }
@@ -118,10 +140,10 @@ read_env_var() {
 
 print_endpoints() {
   local lecturer_port student_port backend_port db_port
-  lecturer_port="$(read_env_var LECTURER_PORT 5173)"
-  student_port="$(read_env_var STUDENT_PORT 5174)"
-  backend_port="$(read_env_var BACKEND_PORT 8080)"
-  db_port="$(read_env_var DB_PORT 3306)"
+  lecturer_port="$(read_env_var LECTURER_PORT 15173)"
+  student_port="$(read_env_var STUDENT_PORT 15174)"
+  backend_port="$(read_env_var BACKEND_PORT 18080)"
+  db_port="$(read_env_var DB_PORT 13306)"
 
   printf "\n${C_BOLD}======================================================================${C_RESET}\n"
   printf "${C_GREEN} HỆ THỐNG ICPC C/C++ ONLINE JUDGE ĐÃ SẴN SÀNG HOẠT ĐỘNG!${C_RESET}\n"

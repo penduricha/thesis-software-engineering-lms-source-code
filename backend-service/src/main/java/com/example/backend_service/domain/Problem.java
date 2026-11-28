@@ -6,7 +6,10 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Entity
-@Table(name = "problems")
+@Table(
+        name = "problems",
+        indexes = @Index(name = "idx_problems_subject_diff", columnList = "subject_area, difficulty")
+)
 public class Problem {
 
     @Id

@@ -59,8 +59,8 @@ Hệ thống được đóng gói sẵn thành **3 cụm dịch vụ (4 containe
 
 | Cụm dịch vụ | Container | Image / Nền tảng | Cổng mặc định | Vai trò |
 |---|---|---|---|---|
-| **1. Database** | `icpc-mariadb` | `mariadb:11.4` | `3306` | Lưu trữ CSDL `utf8mb4`, tự động chạy `01_schema.sql` & `02_seed_data.sql` |
-| **2. Spring + Judge** | `icpc-backend` | `eclipse-temurin:21-jre-noble` + `gcc`/`g++` | `8080` | REST API + Máy chấm C11/C++17 chạy user `ojrunner` trên RAM `tmpfs` (`exec`) |
+| **1. Database** | `icpc-mariadb` | `mariadb:11.4` | `3306` | Lưu trữ CSDL `utf8mb4` (khởi tạo trống để JPA tự động ánh xạ bảng & nạp mẫu nhanh) |
+| **2. Spring + Judge** | `icpc-backend` | `eclipse-temurin:21-jre-noble` + `gcc`/`g++` | `8080` | REST API + `DataInitializer` (JPA Auto-Seed khi bảng rỗng) + Máy chấm C11/C++17 |
 | **3A. Web Giảng viên** | `icpc-web-lecturer` | `nginx:1.27-alpine` (build từ `node:22-alpine`) | `5173` | SPA Cổng Giảng Viên + Reverse Proxy `/api/*` sang `backend:8080` |
 | **3B. Web Sinh viên** | `icpc-web-student` | `nginx:1.27-alpine` (build từ `node:22-alpine`) | `5174` | SPA Cổng Thi Sinh Viên + Reverse Proxy `/api/*` sang `backend:8080` |
 
@@ -90,19 +90,14 @@ Sau khi `./build-containers.sh up` báo hoàn tất:
 - **MariaDB 10.6+ / MySQL 8.0+** (hoặc chạy nhanh với cấu hình H2 in-memory profile `dev`)
 - **Node.js 20+** & **npm**
 
-### Bước 1: Khởi tạo Cơ sở dữ liệu MariaDB
-```bash
-mysql -u root -p < script-sql-thesis/01_schema.sql
-mysql -u root -p < script-sql-thesis/02_seed_data.sql
-```
-
-### Bước 2: Chạy Backend (`backend-service` — cổng `8080`)
-Sao chép tệp cấu hình môi trường từ `backend-service/.env.example`, thiết lập `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, `APP_JWT_SECRET`, sau đó chạy:
+### Bước 1: Chạy Backend (`backend-service` — cổng `8080`, tự động tạo bảng & nạp mẫu bằng JPA)
+Sao chép tệp cấu hình môi trường từ `backend-service/.env.example`, thiết lập `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, `APP_SEED_ENABLED=true`, `APP_SEED_DEFAULT_PASSWORD=123456`, sau đó chạy:
 ```bash
 cd backend-service
 ./mvnw spring-boot:run
 ```
-*(Nếu muốn chạy thử nhanh không cần cài đặt MariaDB, sử dụng profile `dev` tự động nạp dữ liệu mẫu qua `DataSeeder`: `./mvnw spring-boot:run -Dspring-boot.run.profiles=dev`)*
+Khi CSDL chưa có bản ghi nào (`lecturers.count() == 0`), lớp `DataInitializer` (`@EventListener(ApplicationReadyEvent.class)`) sẽ tự động chuyển chuẩn `utf8mb4`, băm BCrypt mật khẩu đúng 1 lần duy nhất và nạp nhanh toàn bộ 4 Giảng viên, 4 Lớp học phần, 16 Sinh viên, 8 Bài tập C/C++, 4 Kỳ thi và 5 Bài nộp mẫu vào SQL qua `saveAll(...)` kết hợp JDBC Batching (`useBulkStmts=true`).
+*(Các tệp trong `script-sql-thesis/` vẫn được giữ sẵn cho mục đích tham chiếu DDL và truy vấn thống kê ICPC).*
 
 ### Bước 3: Chạy Cổng Giảng Viên (`frontend-web-lecturer` — cổng `5173`)
 ```bash

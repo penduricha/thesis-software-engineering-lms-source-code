@@ -3,7 +3,10 @@ package com.example.backend_service.domain;
 import jakarta.persistence.*;
 
 @Entity
-@Table(name = "test_cases")
+@Table(
+        name = "test_cases",
+        indexes = @Index(name = "idx_test_cases_problem_order", columnList = "problem_id, order_index")
+)
 public class TestCase {
 
     @Id

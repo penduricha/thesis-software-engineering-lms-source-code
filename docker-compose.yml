@@ -2,7 +2,7 @@ name: icpc-cpp-oj
 
 services:
   # ===========================================================================
-  # Cụm 1: Cơ sở dữ liệu MariaDB 11.4 LTS (Tự động nạp Schema & Seed chuẩn ICPC)
+  # Cụm 1: Cơ sở dữ liệu MariaDB 11.4 LTS (Khởi tạo DB rỗng utf8mb4 để JPA ánh xạ)
   # ===========================================================================
   mariadb:
     image: mariadb:11.4
@@ -22,8 +22,6 @@ services:
       - "${DB_PORT:-3306}:3306"
     volumes:
       - mariadb_data:/var/lib/mysql
-      - ./script-sql-thesis/01_schema.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro
-      - ./script-sql-thesis/02_seed_data.sql:/docker-entrypoint-initdb.d/02_seed_data.sql:ro
     healthcheck:
       test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
       interval: 8s
@@ -34,7 +32,7 @@ services:
       - icpc-oj-net
 
   # ===========================================================================
-  # Cụm 2: Spring Boot 3.4 (Java 21) + Trình chấm C11/C++17 (gcc / g++)
+  # Cụm 2: Spring Boot 3.4 (Java 21) + JPA Auto-Seed + Trình chấm C11/C++17
   # ===========================================================================
   backend:
     build:
@@ -51,11 +49,13 @@ services:
     environment:
       TZ: ${TZ:-Asia/Ho_Chi_Minh}
       SERVER_PORT: 8080
-      DB_URL: jdbc:mariadb://mariadb:3306/${MARIADB_DATABASE:-icpc_oj_lms}?useUnicode=true&characterEncoding=utf8mb4
+      DB_URL: jdbc:mariadb://mariadb:3306/${MARIADB_DATABASE:-icpc_oj_lms}?useUnicode=true&characterEncoding=utf8mb4&useBulkStmts=true
       DB_USERNAME: ${MARIADB_USER:-oj_user}
       DB_PASSWORD: ${MARIADB_PASSWORD:-oj_secret_2026}
-      JPA_DDL_AUTO: update
-      APP_SEED_ENABLED: "true"
+      JPA_DDL_AUTO: ${JPA_DDL_AUTO:-update}
+      APP_SEED_ENABLED: ${APP_SEED_ENABLED:-true}
+      APP_SEED_DEFAULT_PASSWORD: ${APP_SEED_DEFAULT_PASSWORD:-123456}
+      APP_SEED_CONTEST_PASSWORD: ${APP_SEED_CONTEST_PASSWORD:-ICPC2026}
       APP_JWT_SECRET: ${APP_JWT_SECRET:-icpc-oj-ubuntu-docker-hmac-sha256-secret-key-change-in-production-2026}
       APP_JWT_EXPIRATION_SECONDS: ${APP_JWT_EXPIRATION_SECONDS:-43200}
       APP_CORS_ORIGINS: ${APP_CORS_ORIGINS:-*}

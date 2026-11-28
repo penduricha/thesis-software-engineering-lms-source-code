@@ -6,7 +6,14 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Entity
-@Table(name = "submissions")
+@Table(
+        name = "submissions",
+        indexes = {
+                @Index(name = "idx_sub_contest_student_prob", columnList = "contest_id, student_id, problem_id, submitted_at"),
+                @Index(name = "idx_sub_contest_verdict", columnList = "contest_id, verdict, submitted_at"),
+                @Index(name = "idx_sub_student_history", columnList = "student_id, submitted_at")
+        }
+)
 public class Submission {
 
     @Id

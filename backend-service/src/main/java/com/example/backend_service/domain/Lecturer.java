@@ -1,17 +1,21 @@
 package com.example.backend_service.domain;
 
 import jakarta.persistence.*;
+import org.springframework.data.domain.Persistable;
 import java.time.LocalDateTime;
 import java.util.HashSet;
 import java.util.Set;
 
 @Entity
 @Table(name = "lecturers")
-public class Lecturer {
+public class Lecturer implements Persistable<String> {
 
     @Id
     @Column(name = "lecturer_id", length = 20, nullable = false)
     private String lecturerId;
+
+    @Transient
+    private boolean isNewEntity = true;
 
     @Column(name = "full_name", length = 100, nullable = false)
     private String fullName;
@@ -50,6 +54,22 @@ public class Lecturer {
         LocalDateTime now = LocalDateTime.now();
         this.createdAt = now;
         this.updatedAt = now;
+    }
+
+    @PostPersist
+    @PostLoad
+    protected void markNotNew() {
+        this.isNewEntity = false;
+    }
+
+    @Override
+    public String getId() {
+        return lecturerId;
+    }
+
+    @Override
+    public boolean isNew() {
+        return isNewEntity;
     }
 
     @PreUpdate

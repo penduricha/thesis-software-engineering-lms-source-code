@@ -2,17 +2,14 @@ import { createRouter, createWebHistory } from 'vue-router';
 import { getAuthToken } from '@/services/api';
 import LoginPage from '@/pages/LoginPage.vue';
 import ContestsListPage from '@/pages/ContestsListPage.vue';
-import ContestArenaPage from '@/pages/ContestArenaPage.vue';
-import ContestScoreboardPage from '@/pages/ContestScoreboardPage.vue';
-import MySubmissionsPage from '@/pages/MySubmissionsPage.vue';
 
 const routes = [
   { path: '/', redirect: '/contests' },
   { path: '/login', component: LoginPage, meta: { public: true } },
   { path: '/contests', component: ContestsListPage },
-  { path: '/contests/:contestId/arena', component: ContestArenaPage },
-  { path: '/contests/:contestId/scoreboard', component: ContestScoreboardPage },
-  { path: '/submissions', component: MySubmissionsPage }
+  { path: '/contests/:contestId/arena', component: () => import('@/pages/ContestArenaPage.vue') },
+  { path: '/contests/:contestId/scoreboard', component: () => import('@/pages/ContestScoreboardPage.vue') },
+  { path: '/submissions', component: () => import('@/pages/MySubmissionsPage.vue') }
 ];
 
 const router = createRouter({

@@ -2,20 +2,16 @@ import { createRouter, createWebHistory } from 'vue-router';
 import { getAuthToken } from '@/services/api';
 import LoginPage from '@/pages/LoginPage.vue';
 import CoursesPage from '@/pages/CoursesPage.vue';
-import ProblemBankPage from '@/pages/ProblemBankPage.vue';
-import ProblemEditorPage from '@/pages/ProblemEditorPage.vue';
-import CourseContestsPage from '@/pages/CourseContestsPage.vue';
-import ContestMonitorPage from '@/pages/ContestMonitorPage.vue';
 
 const routes = [
   { path: '/', redirect: '/courses' },
   { path: '/login', component: LoginPage, meta: { public: true } },
   { path: '/courses', component: CoursesPage },
-  { path: '/courses/:courseId/contests', component: CourseContestsPage },
-  { path: '/problems', component: ProblemBankPage },
-  { path: '/problems/new', component: ProblemEditorPage },
-  { path: '/problems/:problemId/edit', component: ProblemEditorPage },
-  { path: '/contests/:contestId/monitor', component: ContestMonitorPage }
+  { path: '/courses/:courseId/contests', component: () => import('@/pages/CourseContestsPage.vue') },
+  { path: '/problems', component: () => import('@/pages/ProblemBankPage.vue') },
+  { path: '/problems/new', component: () => import('@/pages/ProblemEditorPage.vue') },
+  { path: '/problems/:problemId/edit', component: () => import('@/pages/ProblemEditorPage.vue') },
+  { path: '/contests/:contestId/monitor', component: () => import('@/pages/ContestMonitorPage.vue') }
 ];
 
 const router = createRouter({

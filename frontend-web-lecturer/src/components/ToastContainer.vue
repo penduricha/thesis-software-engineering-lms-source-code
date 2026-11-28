@@ -15,24 +15,24 @@ const { toastState, dismiss } = useToast();
       >
         <span class="toast-dot" />
         <div class="toast-text">{{ t.message }}</div>
-        <button class="toast-close" aria-label="Đóng thông báo" @click="dismiss(t.id)">×</button>
+        <button class="toast-close" aria-label="Đóng" @click="dismiss(t.id)">×</button>
       </div>
     </transition-group>
   </div>
 
   <div
     v-if="toastState.confirmDialog"
-    class="modal-backdrop"
+    class="modal-backdrop-oj"
     @click.self="toastState.confirmDialog.onCancel()"
   >
     <div class="modal-panel" style="max-width: 440px;">
-      <h3 style="margin: 0 0 0.5rem; font-size: 1.12rem;">
+      <h3 style="margin: 0 0 0.5rem; font-size: 1.15rem; font-weight: 700;">
         {{ toastState.confirmDialog.title }}
       </h3>
-      <p style="margin: 0 0 1.35rem; color: var(--text-secondary); font-size: 0.93rem; line-height: 1.55;">
+      <p style="margin: 0 0 1.35rem; color: var(--text-muted); font-size: 0.92rem; line-height: 1.55;">
         {{ toastState.confirmDialog.message }}
       </p>
-      <div style="display: flex; justify-content: flex-end; gap: 0.6rem;">
+      <div class="d-flex justify-content-end gap-2">
         <button class="btn btn-secondary" @click="toastState.confirmDialog.onCancel()">
           {{ toastState.confirmDialog.cancelText }}
         </button>

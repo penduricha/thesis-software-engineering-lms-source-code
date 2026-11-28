@@ -43,113 +43,143 @@ async function handleLogin() {
 </script>
 
 <template>
-  <div style="min-height: 100vh; display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); background: #0b1120;">
-    <!-- Hero giới thiệu bên trái -->
-    <div style="padding: 3.5rem; display: flex; flex-direction: column; justify-content: space-between; color: #f8fafc; background: radial-gradient(circle at 80% 20%, rgba(37, 99, 235, 0.35), transparent 55%), linear-gradient(155deg, #0b1120 0%, #0f172a 100%);">
-      <div>
-        <div style="display: inline-flex; align-items: center; gap: 0.55rem; background: rgba(34, 197, 94, 0.14); border: 1px solid rgba(74, 222, 128, 0.3); padding: 0.38rem 0.85rem; border-radius: 999px; font-size: 0.78rem; color: #86efac; font-weight: 600; margin-bottom: 1.75rem;">
-          <span>● Trình chấm tự động C11 & C++17</span>
-          <span>•</span>
-          <span>Chuẩn ICPC</span>
-        </div>
-
-        <h1 style="font-size: 2.3rem; line-height: 1.18; margin: 0 0 1rem; letter-spacing: -0.025em;">
-          Đấu Trường Luyện Tập & Thi Lập Trình C/C++
-        </h1>
-        <p style="color: #94a3b8; font-size: 1rem; max-width: 520px; margin: 0 0 2rem;">
-          Môi trường soạn thảo code tốc độ cao, chạy thử <code>Custom Input</code> không giới hạn và nhận phản hồi kết quả chấm <code>AC / WA / TLE / MLE / RE / CE</code> tức thì.
-        </p>
-
-        <div style="display: flex; flex-direction: column; gap: 0.7rem; max-width: 500px;">
-          <div style="display: flex; align-items: center; gap: 0.75rem; background: rgba(255,255,255,0.04); border: 1px solid rgba(148,163,184,0.14); padding: 0.75rem 1rem; border-radius: 10px;">
-            <span style="font-family: var(--font-mono); font-weight: 800; color: #60a5fa;">01</span>
-            <span style="font-size: 0.87rem; color: #e2e8f0;">Tự động lưu nháp mã nguồn liên tục trong suốt thời gian làm bài</span>
-          </div>
-          <div style="display: flex; align-items: center; gap: 0.75rem; background: rgba(255,255,255,0.04); border: 1px solid rgba(148,163,184,0.14); padding: 0.75rem 1rem; border-radius: 10px;">
-            <span style="font-family: var(--font-mono); font-weight: 800; color: #4ade80;">02</span>
-            <span style="font-size: 0.87rem; color: #e2e8f0;">Chạy thử Sample & Custom stdin miễn phạt trước khi nộp chính thức</span>
-          </div>
-          <div style="display: flex; align-items: center; gap: 0.75rem; background: rgba(255,255,255,0.04); border: 1px solid rgba(148,163,184,0.14); padding: 0.75rem 1rem; border-radius: 10px;">
-            <span style="font-family: var(--font-mono); font-weight: 800; color: #fbbf24;">03</span>
-            <span style="font-size: 0.87rem; color: #e2e8f0;">Bảng xếp hạng ICPC trực tuyến vinh danh First-to-Solve từng bài</span>
-          </div>
-        </div>
+  <div style="min-height: 100dvh; display: flex; flex-direction: column; background: var(--bg);">
+    <!-- Topbar thương hiệu chuẩn UI_Accept_v11 (#004b87) -->
+    <header class="oj-topbar">
+      <div class="logo-link">
+        <span class="logo-badge">C++</span>
+        <span class="logo-text">
+          <strong>ICPC C/C++ Arena</strong>
+          <span>Hệ Thống Thi &amp; Luyện Tập Lập Trình Thi Đấu</span>
+        </span>
       </div>
+      <span class="badge" style="background: rgba(255,255,255,0.16); color: #fff; border-color: rgba(255,255,255,0.28);">
+        Pure ICPC Judge • C11 &amp; C++17
+      </span>
+    </header>
 
-      <div style="font-size: 0.8rem; color: #64748b; margin-top: 2rem;">
-        Nhập Môn Lập Trình • Kỹ Thuật Lập Trình • Toán Rời Rạc • CTDL & Giải Thuật
-      </div>
-    </div>
+    <div class="container py-4 py-lg-5 my-auto">
+      <div class="row g-4 align-items-center justify-content-center">
+        <!-- Cột giới thiệu trực quan phong cách LeetCode + Học thuật -->
+        <div class="col-12 col-lg-6">
+          <div class="icard" style="background: linear-gradient(145deg, var(--primary-soft) 0%, #ffffff 70%);">
+            <div class="d-inline-flex align-items-center gap-2 mb-3">
+              <span class="badge verdict-AC">● Máy chấm C11 / C++17 sẵn sàng</span>
+              <span class="b b-code">AC 100% Test Case</span>
+            </div>
 
-    <!-- Form đăng nhập bên phải -->
-    <div style="background: #f8fafc; display: flex; align-items: center; justify-content: center; padding: 2rem;">
-      <div class="card" style="max-width: 450px; width: 100%; padding: 2.15rem; box-shadow: var(--shadow-md); margin-bottom: 0;">
-        <h2 style="margin: 0 0 0.25rem; font-size: 1.45rem; letter-spacing: -0.02em;">Đăng nhập Sinh Viên</h2>
-        <p style="color: var(--text-muted); font-size: 0.88rem; margin: 0 0 1.35rem;">
-          Nhập Mã số sinh viên (MSSV) để vào phòng luyện tập và thi đấu của lớp bạn.
-        </p>
+            <h1 style="font-size: 1.85rem; font-weight: 800; line-height: 1.25; color: var(--text); margin-bottom: 0.75rem;">
+              Không Gian Luyện Tập &amp; Thi Đấu Thuật Toán C/C++
+            </h1>
+            <p style="color: var(--text-muted); font-size: 0.94rem; margin-bottom: 1.25rem;">
+              Giao diện phòng thi chia đôi trực quan chuẩn LeetCode IDE: đọc đề, chạy thử từng Ví dụ mẫu miễn phạt, đối chiếu <code>stdout</code> tức thì và theo dõi Bảng Xếp Hạng ICPC theo thời gian thực.
+            </p>
 
-        <div v-if="errorMsg" class="alert-error">{{ errorMsg }}</div>
+            <!-- Khung minh họa code nhỏ kiểu LeetCode -->
+            <div style="border-radius: 10px; overflow: hidden; border: 1px solid var(--border); background: #0f172a; color: #e2e8f0; padding: 0.9rem 1.05rem; font-family: var(--font-mono); font-size: 0.8rem; line-height: 1.55; margin-bottom: 1.15rem;">
+              <div style="color: #93c5fd; margin-bottom: 0.25rem;">// Chuẩn biên dịch: g++ -std=c++17 -O2 -pipe</div>
+              <div><span style="color: #c084fc;">long long</span> <span style="color: #38bdf8;">solve</span>(<span style="color: #c084fc;">const</span> vector&lt;<span style="color: #c084fc;">long long</span>&gt;&amp; a) {</div>
+              <div>&nbsp;&nbsp;&nbsp;&nbsp;<span style="color: #c084fc;">return</span> accumulate(a.begin(), a.end(), 0LL);</div>
+              <div>} <span style="color: #4ade80;">// Verdict: AC (1 ms • 3/3 Test Cases)</span></div>
+            </div>
 
-        <form @submit.prevent="handleLogin">
-          <div style="margin-bottom: 0.9rem;">
-            <label for="stu-id" style="display: block; font-weight: 600; font-size: 0.84rem; margin-bottom: 0.35rem;">Mã số sinh viên (MSSV)</label>
-            <input
-              id="stu-id"
-              v-model="username"
-              class="input"
-              placeholder="Ví dụ: 22662381"
-              autocomplete="username"
-              required
-            />
-          </div>
-
-          <div style="margin-bottom: 1.1rem;">
-            <label for="stu-pwd" style="display: block; font-weight: 600; font-size: 0.84rem; margin-bottom: 0.35rem;">Mật khẩu</label>
-            <div style="position: relative;">
-              <input
-                id="stu-pwd"
-                v-model="password"
-                :type="showPassword ? 'text' : 'password'"
-                class="input"
-                style="padding-right: 4.5rem;"
-                autocomplete="current-password"
-                required
-              />
-              <button
-                type="button"
-                style="position: absolute; right: 0.55rem; top: 50%; transform: translateY(-50%); background: transparent; border: none; color: var(--primary); font-size: 0.78rem; font-weight: 600; cursor: pointer;"
-                @click="showPassword = !showPassword"
-              >
-                {{ showPassword ? 'Ẩn' : 'Hiện' }}
-              </button>
+            <div class="row g-2" style="font-size: 0.82rem;">
+              <div class="col-6">
+                <div class="p-2" style="border-radius: 8px; background: var(--surface); border: 1px solid var(--border);">
+                  <strong style="color: var(--primary);">✓ Chạy thử miễn phạt</strong>
+                  <div style="color: var(--text-muted);">So khớp ngay với Sample Output</div>
+                </div>
+              </div>
+              <div class="col-6">
+                <div class="p-2" style="border-radius: 8px; background: var(--surface); border: 1px solid var(--border);">
+                  <strong style="color: var(--success-strong);">✓ Bảng điểm ICPC Live</strong>
+                  <div style="color: var(--text-muted);">Vinh danh First-to-Solve từng bài</div>
+                </div>
+              </div>
             </div>
           </div>
+        </div>
 
-          <button type="submit" class="btn btn-primary" style="width: 100%; padding: 0.68rem;" :disabled="loading">
-            {{ loading ? 'Đang đăng nhập...' : 'Vào Đấu Trường C/C++ →' }}
-          </button>
-        </form>
+        <!-- Cột Form Đăng nhập + Chọn nhanh tài khoản mẫu -->
+        <div class="col-12 col-lg-5">
+          <div class="icard">
+            <h2 style="margin: 0 0 0.25rem; font-size: 1.38rem; font-weight: 800;">
+              Đăng nhập Cổng Sinh Viên
+            </h2>
+            <p style="margin: 0 0 1.2rem; font-size: 0.875rem; color: var(--text-muted);">
+              Sử dụng Mã số sinh viên (MSSV) để truy cập kỳ thi của lớp học phần.
+            </p>
 
-        <div style="margin-top: 1.4rem; padding-top: 1.1rem; border-top: 1px solid var(--border);">
-          <div style="font-size: 0.76rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 0.5rem;">
-            Chuyển nhanh tài khoản mẫu 4 môn (MK: 123456)
-          </div>
-          <div style="display: flex; flex-direction: column; gap: 0.4rem;">
-            <button
-              v-for="stu in demoStudents"
-              :key="stu.id"
-              type="button"
-              style="display: flex; justify-content: space-between; align-items: center; padding: 0.48rem 0.72rem; border-radius: 8px; border: 1px solid var(--border); background: #fff; cursor: pointer; text-align: left; font-family: inherit;"
-              :style="username === stu.id ? 'border-color: var(--primary); background: var(--primary-soft);' : ''"
-              @click="selectDemo(stu)"
+            <div
+              v-if="errorMsg"
+              class="p-2 mb-3"
+              style="border-radius: 8px; background: var(--danger-soft); border: 1px solid var(--danger-border); color: var(--danger-strong); font-size: 0.85rem; font-weight: 600;"
             >
-              <div>
-                <div style="font-size: 0.82rem; font-weight: 600; color: var(--text-main);">{{ stu.name }}</div>
-                <div style="font-size: 0.73rem; color: var(--text-muted);">{{ stu.course }}</div>
+              {{ errorMsg }}
+            </div>
+
+            <form @submit.prevent="handleLogin">
+              <div class="mb-3">
+                <label for="stu-id" style="display: block; font-weight: 600; font-size: 0.85rem; margin-bottom: 0.32rem;">
+                  Mã số sinh viên (MSSV)
+                </label>
+                <input
+                  id="stu-id"
+                  v-model="username"
+                  class="input mono"
+                  placeholder="Ví dụ: 22662381"
+                  autocomplete="username"
+                  required
+                />
               </div>
-              <code style="font-size: 0.78rem; font-weight: 700; color: var(--primary);">{{ stu.id }}</code>
-            </button>
+
+              <div class="mb-3">
+                <label for="stu-pwd" style="display: block; font-weight: 600; font-size: 0.85rem; margin-bottom: 0.32rem;">
+                  Mật khẩu
+                </label>
+                <div class="d-flex gap-2">
+                  <input
+                    id="stu-pwd"
+                    v-model="password"
+                    :type="showPassword ? 'text' : 'password'"
+                    class="input"
+                    autocomplete="current-password"
+                    required
+                  />
+                  <button type="button" class="btn btn-secondary" @click="showPassword = !showPassword">
+                    {{ showPassword ? 'Ẩn' : 'Hiện' }}
+                  </button>
+                </div>
+              </div>
+
+              <button type="submit" class="btn btn-primary w-100" style="min-height: 2.7rem;" :disabled="loading">
+                {{ loading ? 'Đang đăng nhập...' : 'Vào Đấu Trường Lập Trình →' }}
+              </button>
+            </form>
+
+            <!-- Danh sách chọn nhanh sinh viên mẫu từng học phần -->
+            <div class="mt-4 pt-3" style="border-top: 1px solid var(--border);">
+              <div style="font-size: 0.77rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 0.55rem;">
+                Chọn nhanh tài khoản mẫu (Mật khẩu: <code>123456</code>)
+              </div>
+              <div class="d-flex flex-column gap-2">
+                <button
+                  v-for="stu in demoStudents"
+                  :key="stu.id"
+                  type="button"
+                  class="d-flex justify-content-between align-items-center text-start p-2"
+                  style="border-radius: 8px; border: 1px solid var(--border); background: var(--tile); cursor: pointer;"
+                  :style="username === stu.id ? 'border-color: var(--primary); background: var(--primary-soft);' : ''"
+                  @click="selectDemo(stu)"
+                >
+                  <div>
+                    <div style="font-size: 0.84rem; font-weight: 700; color: var(--text);">{{ stu.name }}</div>
+                    <div style="font-size: 0.74rem; color: var(--text-muted);">{{ stu.course }}</div>
+                  </div>
+                  <span class="b b-code">{{ stu.id }}</span>
+                </button>
+              </div>
+            </div>
           </div>
         </div>
       </div>

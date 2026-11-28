@@ -14,8 +14,8 @@ const scoreboard = ref(null);
 const searchStudent = ref('');
 let timer = null;
 
-const myStandingRow = computed(() =>
-  (scoreboard.value?.rows || []).find((r) => r.studentId === currentUser?.userId) || null
+const myStandingRow = computed(
+  () => (scoreboard.value?.rows || []).find((r) => r.studentId === currentUser?.userId) || null
 );
 
 const filteredRows = computed(() => {
@@ -37,15 +37,22 @@ async function fetchScoreboard() {
 }
 
 function cellClass(cell) {
-  if (cell.solved && cell.firstToSolve) return 'icpc-cell icpc-first';
-  if (cell.solved) return 'icpc-cell icpc-ac';
-  if (cell.attempts > 0) return 'icpc-cell icpc-wa';
-  return 'icpc-cell';
+  if (cell.solved && cell.firstToSolve) return 'icpc-cell-first';
+  if (cell.solved) return 'icpc-cell-ac';
+  if (cell.attempts > 0) return 'icpc-cell-wa';
+  return '';
 }
 
 function cellText(cell) {
   if (!cell.solved) return cell.attempts > 0 ? `-${cell.attempts}` : '·';
   return cell.wrongAttemptsBeforeAc > 0 ? `+${cell.wrongAttemptsBeforeAc}` : '+';
+}
+
+function rankMedal(rank) {
+  if (rank === 1) return '🥇 #1';
+  if (rank === 2) return '🥈 #2';
+  if (rank === 3) return '🥉 #3';
+  return `#${rank}`;
 }
 
 onMounted(() => {
@@ -60,102 +67,134 @@ onBeforeUnmount(() => {
 
 <template>
   <StudentLayout>
-    <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1.15rem; flex-wrap: wrap; gap: 0.75rem;">
+    <div class="crumb-bar">
+      <router-link to="/contests">Phòng Thi &amp; Luyện Tập</router-link>
+      <span>/</span>
+      <router-link :to="`/contests/${contestId}/arena`">{{ scoreboard?.contestTitle || `Kỳ thi #${contestId}` }}</router-link>
+      <span>/</span>
+      <span>Bảng Xếp Hạng ICPC</span>
+    </div>
+
+    <div class="page-head">
       <div>
-        <h1 style="margin: 0 0 0.2rem; font-size: 1.45rem; letter-spacing: -0.02em;">
-          🏆 Bảng Xếp Hạng ICPC — {{ scoreboard?.contestTitle || '...' }}
-        </h1>
-        <div style="font-size: 0.87rem; color: var(--text-muted);">
-          ● Tự động cập nhật mỗi 12 giây • Ưu tiên số bài <code>AC</code> giảm dần → Tổng thời gian phạt tăng dần (+{{ scoreboard?.penaltyMinutesPerWrongAttempt || 20 }} phút/lần sai trước AC)
-        </div>
+        <h1 class="page-title">🏆 Bảng Xếp Hạng ICPC — {{ scoreboard?.contestTitle || '...' }}</h1>
+        <p class="page-sub">
+          ● Tự động đồng bộ mỗi 12 giây • Xếp hạng theo số bài <code>AC</code> giảm dần → Tổng thời gian phạt tăng dần (+{{ scoreboard?.penaltyMinutesPerWrongAttempt || 20 }} phút/lần sai trước AC)
+        </p>
       </div>
-      <div style="display: flex; gap: 0.5rem;">
+      <div class="d-flex gap-2">
         <router-link :to="`/contests/${contestId}/arena`" class="btn btn-primary">
-          ← Quay lại Phòng Thi
+          ← Quay lại Phòng Code
         </router-link>
-        <button class="btn btn-secondary" @click="fetchScoreboard">↻ Làm mới</button>
+        <button class="btn btn-secondary" @click="fetchScoreboard">↻ Cập nhật</button>
       </div>
     </div>
 
-    <!-- Thẻ vị trí hiện tại của chính sinh viên đang đăng nhập -->
-    <div v-if="myStandingRow" class="card" style="background: linear-gradient(90deg, #eff6ff 0%, #ffffff 100%); border-color: #93c5fd; padding: 0.95rem 1.25rem;">
-      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+    <!-- Thẻ vị trí hiện tại của thí sinh theo style .icard UI_Accept_v11 -->
+    <div v-if="myStandingRow" class="icard mb-3" style="background: linear-gradient(135deg, var(--primary-soft) 0%, var(--surface) 75%);">
+      <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
         <div>
-          <div style="font-size: 0.75rem; font-weight: 700; text-transform: uppercase; color: var(--primary);">
-            Thành tích hiện tại của bạn
+          <div style="font-size: 0.74rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--primary);">
+            Vị trí hiện tại của bạn trên Bảng Xếp Hạng
           </div>
-          <div style="font-size: 1.05rem; font-weight: 700;">
-            Hạng #{{ myStandingRow.rank }} — {{ myStandingRow.studentName }} (<code>{{ myStandingRow.studentId }}</code>)
+          <div style="font-size: 1.15rem; font-weight: 800; color: var(--text);">
+            {{ rankMedal(myStandingRow.rank) }} — {{ myStandingRow.studentName }}
+            <code style="font-size: 0.85rem; color: var(--text-muted);">({{ myStandingRow.studentId }})</code>
           </div>
         </div>
-        <div style="display: flex; gap: 1.5rem;">
+        <div class="d-flex gap-4">
           <div>
-            <span style="font-size: 0.78rem; color: var(--text-muted);">Số bài giải đúng:</span>
-            <strong style="font-size: 1.15rem; color: var(--success); margin-left: 0.35rem;">{{ myStandingRow.solvedCount }}</strong>
+            <div style="font-size: 0.76rem; color: var(--text-muted);">Số bài đạt AC</div>
+            <div style="font-size: 1.35rem; font-weight: 800; color: var(--success-strong);">
+              {{ myStandingRow.solvedCount }} / {{ scoreboard?.problemLabels?.length || 0 }}
+            </div>
           </div>
           <div>
-            <span style="font-size: 0.78rem; color: var(--text-muted);">Tổng Penalty:</span>
-            <strong style="font-size: 1.15rem; font-family: var(--font-mono); margin-left: 0.35rem;">{{ myStandingRow.totalPenaltyMinutes }} phút</strong>
+            <div style="font-size: 0.76rem; color: var(--text-muted);">Tổng thời gian phạt</div>
+            <div style="font-size: 1.35rem; font-weight: 800; font-family: var(--font-mono);">
+              {{ myStandingRow.totalPenaltyMinutes }} phút
+            </div>
           </div>
         </div>
       </div>
     </div>
 
-    <!-- Thanh tìm kiếm & Chú giải huy hiệu ICPC -->
-    <div style="display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 0.85rem; flex-wrap: wrap;">
-      <div style="min-width: 260px; flex: 0 1 320px;">
-        <input v-model="searchStudent" class="input" placeholder="Tìm nhanh theo MSSV hoặc tên thí sinh..." />
-      </div>
-      <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; font-size: 0.76rem;">
-        <span class="badge" style="background: #15803d; color: #fff;">★ First to Solve</span>
-        <span class="badge verdict-AC">+k : Đã đạt AC</span>
-        <span class="badge verdict-WA">-k : Chưa đạt AC</span>
+    <!-- Thanh tìm kiếm & chú giải huy hiệu ICPC -->
+    <div class="card" style="padding: 0.85rem 1.1rem;">
+      <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <div style="min-width: 260px; flex: 0 1 340px;">
+          <input
+            v-model="searchStudent"
+            class="input"
+            placeholder="Tìm nhanh theo MSSV hoặc họ tên thí sinh..."
+          />
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+          <span class="badge" style="background: #166534; color: #fff;">★ First to Solve (AC đầu tiên)</span>
+          <span class="badge verdict-AC">+ / +k : Đã đạt AC</span>
+          <span class="badge verdict-WA">-k : Chưa đạt AC (k lần thử)</span>
+        </div>
       </div>
     </div>
 
-    <div v-if="scoreboard" class="card" style="padding: 0;">
-      <div class="table-wrap">
-        <table class="table">
-          <thead>
-            <tr>
-              <th style="width: 68px; text-align: center;">Hạng</th>
-              <th>MSSV</th>
-              <th>Họ và tên thí sinh</th>
-              <th style="text-align: center;">Solved</th>
-              <th style="text-align: center;">Penalty</th>
-              <th v-for="p in scoreboard.problems" :key="p.problemId" style="text-align: center;">
-                <div style="font-size: 0.85rem; color: var(--text-main);"><strong>Bài {{ p.problemLabel }}</strong></div>
-                <div style="font-size: 0.68rem; font-weight: 500; text-transform: none;">{{ p.acceptedCount }}/{{ p.totalSubmissions }} AC</div>
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr
-              v-for="row in filteredRows"
-              :key="row.studentId"
-              :style="row.studentId === currentUser?.userId ? 'background: #eff6ff;' : ''"
+    <div v-if="scoreboard" class="tw">
+      <table class="table-oj">
+        <thead>
+          <tr>
+            <th style="width: 90px;">Hạng</th>
+            <th>Thí sinh</th>
+            <th style="text-align: center; width: 100px;">Số bài AC</th>
+            <th style="text-align: center; width: 120px;">Tổng Penalty</th>
+            <th
+              v-for="lbl in scoreboard.problemLabels"
+              :key="lbl"
+              style="text-align: center; min-width: 82px;"
             >
-              <td style="text-align: center;"><strong>#{{ row.rank }}</strong></td>
-              <td><code>{{ row.studentId }}</code></td>
-              <td>
-                <strong>{{ row.studentName }}</strong>
-                <span v-if="row.studentId === currentUser?.userId" class="badge verdict-AC" style="margin-left: 6px;">Bạn</span>
-              </td>
-              <td style="text-align: center; font-size: 0.98rem;"><strong>{{ row.solvedCount }}</strong></td>
-              <td style="text-align: center; font-family: var(--font-mono);">{{ row.totalPenaltyMinutes }}</td>
-              <td v-for="cell in row.problemCells" :key="cell.problemId" :class="cellClass(cell)">
-                <span>{{ cell.firstToSolve ? '★ ' : '' }}{{ cellText(cell) }}</span>
-                <span v-if="cell.solved" class="icpc-sub">{{ cell.solvedMinute }}p</span>
-              </td>
-            </tr>
-            <tr v-if="filteredRows.length === 0">
-              <td :colspan="5 + scoreboard.problems.length" class="empty-state">
-                Không tìm thấy thí sinh phù hợp trên bảng xếp hạng.
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+              Bài {{ lbl }}
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-if="filteredRows.length === 0">
+            <td :colspan="4 + scoreboard.problemLabels.length" style="text-align: center; padding: 2.2rem; color: var(--text-muted);">
+              Chưa có dữ liệu bảng xếp hạng phù hợp.
+            </td>
+          </tr>
+          <tr
+            v-for="row in filteredRows"
+            :key="row.studentId"
+            :class="{ 'icpc-row-me': row.studentId === currentUser?.userId }"
+          >
+            <td><strong>{{ rankMedal(row.rank) }}</strong></td>
+            <td>
+              <div style="font-weight: 700;">
+                {{ row.studentName }}
+                <span v-if="row.studentId === currentUser?.userId" class="badge badge-UPCOMING ms-1">Bạn</span>
+              </div>
+              <div style="font-size: 0.75rem; color: var(--text-muted);">
+                MSSV: <code>{{ row.studentId }}</code> • Lớp {{ row.className }}
+              </div>
+            </td>
+            <td style="text-align: center; font-size: 1.05rem; font-weight: 800; color: var(--success-strong);">
+              {{ row.solvedCount }}
+            </td>
+            <td style="text-align: center; font-family: var(--font-mono); font-weight: 700;">
+              {{ row.totalPenaltyMinutes }}p
+            </td>
+            <td
+              v-for="cell in row.problemCells"
+              :key="cell.problemId"
+              :class="cellClass(cell)"
+              style="text-align: center;"
+            >
+              <div>{{ cellText(cell) }}</div>
+              <div v-if="cell.solved" style="font-size: 0.7rem; font-weight: 500; opacity: 0.88;">
+                {{ cell.solvedMinute }}p
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
     </div>
   </StudentLayout>
 </template>

@@ -118,6 +118,7 @@ public class DataInitializer {
     @EventListener(ApplicationReadyEvent.class)
     public void initializeData() throws JpaSystemException {
         if (lecturerRepository.count() > 0) {
+            reconcileSeedTestCaseOutputs();
             log.info("DataInitializer: CSDL đã có dữ liệu (lecturers > 0), bỏ qua nạp dữ liệu mẫu JPA.");
             return;
         }
@@ -210,7 +211,7 @@ public class DataInitializer {
                     1000, 256, gv1,
                     List.of(
                             new TestCase(1, "1 20\n", "5\n", true, "Các số thỏa mãn trong [1, 20] là: 2, 3, 5, 7, 11."),
-                            new TestCase(2, "20 50\n", "3\n", true, "Các số thỏa mãn trong [20, 50] là: 23, 29, 41."),
+                            new TestCase(2, "20 50\n", "5\n", true, "Các số thỏa mãn trong [20, 50] là: 23, 29, 41, 43, 47."),
                             new TestCase(3, "1 100\n", "14\n", false, "Test ẩn đoạn nhỏ"),
                             new TestCase(4, "100 1000\n", "75\n", false, "Test ẩn đoạn trung bình")
                     )
@@ -280,7 +281,7 @@ public class DataInitializer {
                     List.of(
                             new TestCase(1, "5 2\n", "10\n", true, "C(5, 2) = 10."),
                             new TestCase(2, "10 0\n", "1\n", true, "C(10, 0) = 1."),
-                            new TestCase(3, "50 25\n", "638512834\n", false, "C(50,25) mod 1000000007"),
+                            new TestCase(3, "50 25\n", "605552882\n", false, "C(50,25) mod 1000000007"),
                             new TestCase(4, "1000 500\n", "159835829\n", false, "Test ẩn số lớn")
                     )
             );
@@ -629,5 +630,22 @@ public class DataInitializer {
             }
         }
         return sub;
+    }
+
+    private void reconcileSeedTestCaseOutputs() {
+        try {
+            jdbcTemplate.update(
+                    "UPDATE test_cases tc JOIN problems p ON tc.problem_id = p.problem_id " +
+                    "SET tc.expected_output = '5\\n', tc.explanation = 'Các số thỏa mãn trong [20, 50] là: 23, 29, 41, 43, 47.' " +
+                    "WHERE p.problem_code = 'NMLT001' AND tc.order_index = 2 AND tc.expected_output = '3\\n'"
+            );
+            jdbcTemplate.update(
+                    "UPDATE test_cases tc JOIN problems p ON tc.problem_id = p.problem_id " +
+                    "SET tc.expected_output = '605552882\\n' " +
+                    "WHERE p.problem_code = 'TRR001' AND tc.order_index = 3 AND tc.expected_output = '638512834\\n'"
+            );
+        } catch (Exception ex) {
+            log.debug("Bỏ qua đồng bộ test case mẫu: {}", ex.getMessage());
+        }
     }
 }

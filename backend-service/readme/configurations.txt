@@ -1,0 +1,23 @@
+Step 1: Install mariaDB with:
+- username: root.
+- password: 123.
+- port: 3306.
+
+Step 2: Create database that name is project_thesis_final;
+- Use tool Database management: DataGrip, DBeaver.
+- jdbc:mariadb://localhost:3306/project_thesis_final String jdbc.
+- SQL cmd create: create database project_thesis_final;
+- select version() to view version mariadb => 11.3.0 - MariaDB ok.
+
+Step 3: Import all dataset in folder data insert that following step.
+
+Note:
+Ở đây em set up khi record chưa có data sẽ tự nạp dataset vao khi service được run
+Tránh gây bất tiện khi phải insert chay
+Ở đây chị chỉ cần insert de bai vao thoi
+Step 6: import bank_question_java_core.sql
+Step 7: import bank_test_case_java_core.sql
+Step 8: import file bank_test_java_oop.sql
+
+
+

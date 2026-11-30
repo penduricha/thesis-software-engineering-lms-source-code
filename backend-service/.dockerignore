@@ -1,9 +1,0 @@
-target/
-!target/.gitkeep
-.mvn/
-*.log
-*.iml
-.idea/
-.vscode/
-.env
-.DS_Store

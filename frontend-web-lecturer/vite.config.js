@@ -1,22 +1,38 @@
-import { fileURLToPath, URL } from 'node:url'
+import { fileURLToPath, URL } from 'node:url';
+import { defineConfig } from 'vite';
+import vue from '@vitejs/plugin-vue';
 
-import { defineConfig } from 'vite'
-import vue from '@vitejs/plugin-vue'
-import vueDevTools from 'vite-plugin-vue-devtools'
-
-// https://vite.dev/config/
 export default defineConfig({
-  plugins: [
-    vue(),
-    vueDevTools(),
-  ],
-  //config-port
-  server: {
-    port: 5174,
-  },
+  plugins: [vue()],
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url))
-    },
+    }
   },
-})
+  server: {
+    host: '0.0.0.0',
+    port: 15173,
+    allowedHosts: true,
+    proxy: {
+      '/api': {
+        target: process.env.VITE_BACKEND_PROXY || 'http://localhost:18080',
+        changeOrigin: true
+      }
+    }
+  },
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          codemirror: [
+            'vue-codemirror',
+            '@codemirror/lang-cpp',
+            '@codemirror/theme-one-dark',
+            '@codemirror/view',
+            '@codemirror/state'
+          ]
+        }
+      }
+    }
+  }
+});

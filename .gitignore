@@ -1,0 +1,29 @@
+# Build outputs
+target/
+dist/
+build/
+out/
+
+# Dependencies
+node_modules/
+
+# Compiled & temporary judge artifacts
+*.class
+*.exe
+*.o
+*.out
+service_compiler*/
+judge-workdir/
+/tmp/
+
+# IDE & OS
+.idea/
+*.iml
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Environment & secrets
+.env
+.env.*
+!.env.example

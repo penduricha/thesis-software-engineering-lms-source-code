@@ -1,44 +1,48 @@
 spring:
+  application:
+    name: icpc-oj-backend
   datasource:
-    url: jdbc:mariadb://localhost:3306/project_thesis_final?useUnicode=true&characterEncoding=utf8&characterSetResults=utf8
-    username: root
-    password: 123
+    url: ${DB_URL:jdbc:mariadb://localhost:13306/icpc_oj_lms?createDatabaseIfNotExist=true&useUnicode=true&characterEncoding=utf8mb4&useBulkStmts=true}
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:}
     driver-class-name: org.mariadb.jdbc.Driver
     hikari:
-      minimum-idle: 5
-      maximum-pool-size: 10
-      auto-commit: true
-
-
-
-#      minimum-idle: Số lượng kết nối tối thiểu trong pool.
-#      maximum-pool-size: Số lượng kết nối tối đa trong pool.
-#      auto-commit: Chế độ tự động commit.
-#      transaction-isolation: Mức độ phân cách giao dịch.
+      minimum-idle: 2
+      maximum-pool-size: 15
+      connection-timeout: 15000
   jpa:
     open-in-view: false
     hibernate:
-      ddl-auto: update
-
-  ai:
-    openai:
-      api-key: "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"
-
-#  openai:
-#    api:
-#      key: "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"
-#      url: "https://api.openai.com/v1/chat/completions"
-
-
-#  session:
-#    store-type: jdbc
-#    jdbc:
-#      table-name: spring_session # Tên bảng cho session
+      ddl-auto: ${JPA_DDL_AUTO:update}
+    properties:
+      hibernate:
+        format_sql: false
+        jdbc:
+          batch_size: 30
+        order_inserts: true
+        order_updates: true
 
 server:
+  port: ${SERVER_PORT:18080}
   servlet:
     encoding:
       enabled: true
       charset: UTF-8
       force: true
 
+app:
+  security:
+    jwt-secret: ${APP_JWT_SECRET:icpc-oj-local-dev-hmac-sha256-secret-key-please-override-in-prod}
+    jwt-expiration-seconds: ${APP_JWT_EXPIRATION_SECONDS:43200}
+    cors-allowed-origin-patterns: ${APP_CORS_ORIGINS:http://localhost:*,http://127.0.0.1:*,https://*.e2b.app,https://*.vercel.app}
+  seed:
+    enabled: ${APP_SEED_ENABLED:true}
+    default-password: ${APP_SEED_DEFAULT_PASSWORD:123456}
+    contest-password: ${APP_SEED_CONTEST_PASSWORD:ICPC2026}
+  judge:
+    gcc-binary: ${JUDGE_GCC_BINARY:gcc}
+    gpp-binary: ${JUDGE_GPP_BINARY:g++}
+    compile-timeout-ms: ${JUDGE_COMPILE_TIMEOUT_MS:10000}
+    max-concurrent-workers: ${JUDGE_MAX_WORKERS:4}
+    max-output-bytes: ${JUDGE_MAX_OUTPUT_BYTES:262144}
+    max-source-bytes: ${JUDGE_MAX_SOURCE_BYTES:65536}
